@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ScamShield – Check suspicious messages and calls</title>
+<style>
+:root{--bg:#faf6ef;--surface:#fff;--ink:#0b2545;--muted:#44566c;--teal:#0f766e;--teal-ink:#fff;--soft:#dcf1ee;--line:#e2dccf;--navy:#0b2545;--nav-ink:#fff;--warn:#7a4300;--warnbg:#fdf0d6;--bad:#8f1d1d;--badbg:#fde7e7;--ok:#0b5d56;--okbg:#e0f3f0;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#08172b;--surface:#102340;--ink:#eef3f8;--muted:#b4c2d3;--teal:#5eead4;--teal-ink:#06222a;--soft:#12343a;--line:#26405f;--navy:#050f1e;--warn:#fbd58a;--warnbg:#3a2a0c;--bad:#ffb4b4;--badbg:#401a1a;--ok:#9cf0e3;--okbg:#0f3a3a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#08172b;--surface:#102340;--ink:#eef3f8;--muted:#b4c2d3;--teal:#5eead4;--teal-ink:#06222a;--soft:#12343a;--line:#26405f;--navy:#050f1e;--warn:#fbd58a;--warnbg:#3a2a0c;--bad:#ffb4b4;--badbg:#401a1a;--ok:#9cf0e3;--okbg:#0f3a3a;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:1.0625rem/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+h1,h2,h3{line-height:1.25;margin:0 0 .6rem}h1{font-size:clamp(1.9rem,5vw,2.8rem)}h2{font-size:1.5rem}h3{font-size:1.15rem}
+p{margin:0 0 1rem}a{color:var(--teal)}
+:focus-visible{outline:3px solid var(--teal);outline-offset:3px;border-radius:6px}
+.skip{position:absolute;left:-999px;background:var(--teal);color:var(--teal-ink);padding:.7rem 1rem;z-index:20}.skip:focus{left:8px;top:8px}
+header{background:var(--navy);color:var(--nav-ink);position:sticky;top:0;z-index:10}
+.bar{max-width:1100px;margin:auto;padding:.6rem 1rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.brand{display:flex;gap:.5rem;align-items:center;font-weight:700;font-size:1.25rem;color:#fff;text-decoration:none}
+.brand svg{color:#5eead4}
+nav ul{list-style:none;margin:0;padding:0;display:flex;gap:.25rem;flex-wrap:wrap}
+nav a{display:block;padding:.55rem .8rem;border-radius:999px;color:#fff;text-decoration:none;font-size:.97rem;min-height:44px;line-height:1.7}
+nav a:hover{background:rgba(255,255,255,.14)}nav a[aria-current=page]{background:#5eead4;color:#06222a;font-weight:600}
+nav a:focus-visible,.brand:focus-visible,.menu:focus-visible{outline-color:#fff}
+.menu{display:none;background:transparent;color:#fff;border:2px solid rgba(255,255,255,.6);border-radius:10px;padding:.5rem .9rem;min-height:44px;font:inherit}
+@media(max-width:900px){.menu{display:block}nav{width:100%}nav ul{display:none;flex-direction:column;padding-bottom:.5rem}nav.open ul{display:flex}}
+main{max-width:1100px;margin:auto;padding:2rem 1rem 3rem}main:focus{outline:none}
+.hero{padding:1rem 0 1.5rem;max-width:760px}.lead{font-size:1.2rem;color:var(--muted)}
+.row{display:flex;gap:.75rem;flex-wrap:wrap;margin:1.25rem 0}
+.btn{display:inline-flex;align-items:center;gap:.5rem;justify-content:center;min-height:48px;padding:.7rem 1.3rem;border-radius:999px;border:2px solid var(--teal);background:var(--teal);color:var(--teal-ink);font:inherit;font-weight:600;text-decoration:none;cursor:pointer}
+.btn.alt{background:transparent;color:var(--teal)}.btn.danger{background:transparent;border-color:var(--bad);color:var(--bad)}
+.btn[disabled]{opacity:.6;cursor:wait}
+.grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:1.25rem 1.4rem}
+.card .ico{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:14px;background:var(--soft);color:var(--teal);margin-bottom:.6rem}
+.card p:last-child{margin-bottom:0}
+.notice{border-radius:16px;padding:1rem 1.2rem;margin:1.25rem 0;border:1px solid var(--line);background:var(--soft)}
+.notice.warn{background:var(--warnbg);color:var(--warn);border-color:transparent}.notice.bad{background:var(--badbg);color:var(--bad);border-color:transparent}.notice.ok{background:var(--okbg);color:var(--ok)}
+.notice strong{color:inherit}
+section{margin:2.5rem 0}
+label,.lbl{display:block;font-weight:600;margin:1rem 0 .35rem}
+select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--surface);border:2px solid var(--muted);border-radius:12px;padding:.7rem .85rem;min-height:48px}
+textarea{min-height:170px;resize:vertical}
+[aria-invalid=true]{border-color:var(--bad)}
+.err{color:var(--bad);font-weight:600;margin:.4rem 0}
+.hint{color:var(--muted);font-size:.95rem}
+.chips{display:flex;gap:.5rem;flex-wrap:wrap}.chip{border:2px solid var(--line);background:var(--surface);color:var(--ink);padding:.45rem .9rem;border-radius:999px;font:inherit;cursor:pointer;min-height:44px}.chip:hover{border-color:var(--teal)}
+.badge{display:inline-flex;gap:.4rem;align-items:center;padding:.3rem .8rem;border-radius:999px;font-weight:700;background:var(--soft);color:var(--ok)}
+.badge.m{background:var(--warnbg);color:var(--warn)}.badge.h{background:var(--badbg);color:var(--bad)}
+.sign{border-left:5px solid var(--teal);padding:.2rem 0 .2rem 1rem;margin:1rem 0}.sign q{display:block;color:var(--muted);font-size:.95rem;word-break:break-word}
+ul.clean{padding-left:1.2rem}ul.clean li{margin:.4rem 0}
+.check{display:flex;gap:.7rem;align-items:flex-start;margin:.5rem 0}.check input{width:24px;height:24px;margin-top:.2rem;accent-color:var(--teal);flex:none}.check label{margin:0;font-weight:400}
+mark{background:var(--warnbg);color:var(--warn);padding:0 .2rem;border-radius:4px;font-weight:600}
+.example{background:var(--surface);border:1px dashed var(--muted);border-radius:16px;padding:1rem 1.2rem}
+.spin{width:20px;height:20px;border:3px solid currentColor;border-right-color:transparent;border-radius:50%;animation:s .8s linear infinite}@keyframes s{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spin{animation-duration:3s}}
+footer{background:var(--navy);color:#dbe6f2;padding:1.5rem 1rem;text-align:center;font-size:.95rem}footer a{color:#5eead4}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header><div class="bar">
+<a class="brand" href="#home" aria-label="ScamShield home"><span id="logo"></span>ScamShield</a>
+<button class="menu" id="menu" aria-expanded="false" aria-controls="nav">Menu</button>
+<nav id="nav" aria-label="Main"><ul id="navlist"></ul></nav></div></header>
+<main id="main" tabindex="-1"></main>
+<footer>ScamShield gives general guidance only. It can’t confirm whether something is a scam. No account needed. <a href="#privacy">Privacy</a></footer>
+<div class="sr" role="status" aria-live="polite" id="live"></div>
+<script>
+"use strict";
+/* ===== Configuration ===== */
+const CONFIG={
+  analysisEndpoint:"", // Optional: URL of your own analysis service. Empty = local rules only.
+  storageKey:"scamshield.saved.v1"
+};
+/* Reporting resources: edit/verify before launch. Only add official links you have confirmed. */
+const RESOURCES={
+  "United States":[{n:"Federal Trade Commission – ReportFraud",u:"https://reportfraud.ftc.gov",d:"Report scams and fraud to the US consumer-protection agency."},{n:"FBI Internet Crime Complaint Center (IC3)",u:"https://www.ic3.gov",d:"Report internet-enabled crime and larger financial losses."}],
+  "United Kingdom":[{n:"National Cyber Security Centre – report a suspicious email or text",u:"https://www.ncsc.gov.uk/collection/phishing-scams",d:"Official guidance on how to report phishing emails and text messages."}],
+  "Australia":[{n:"Scamwatch (National Anti-Scam Centre)",u:"https://www.scamwatch.gov.au",d:"Report scams and learn about current scam types."}],
+  "Canada":[{n:"Canadian Anti-Fraud Centre",u:"https://antifraudcentre-centreantifraude.ca",d:"Report fraud and identity theft."}],
+  "India":[{n:"National Cyber Crime Reporting Portal",u:"https://cybercrime.gov.in",d:"Official portal for reporting cybercrime. For urgent financial fraud, the portal lists the national helpline."}]
+};
+/* ===== Helpers ===== */
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const P={shield:"M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z",alert:"M12 3l10 18H2zM12 10v5M12 18v.01",link:"M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1",lock:"M5 11h14v10H5zM8 11V8a4 4 0 0 1 8 0v3",phone:"M5 4h4l2 5-2 1a11 11 0 0 0 5 5l1-2 5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z",check:"M5 12l5 5 9-10",mail:"M3 5h18v14H3zM3 6l9 7 9-7",gift:"M4 9h16v4H4zM6 13v8h12v-8M12 9v12",ban:"M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM5.6 5.6l12.8 12.8",file:"M6 3h9l4 4v14H6zM9 12h7M9 16h7",search:"M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-5-5"};
+const ic=(n,s=24)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="${P[n]}"/></svg>`;
+const card=(i,t,b)=>`<article class="card"><span class="ico">${ic(i)}</span><h3>${t}</h3><p>${b}</p></article>`;
+const notice=(c,b)=>`<div class="notice ${c}">${b}</div>`;
+const NEVER=`<strong>Never share</strong> passwords, verification codes, card numbers, PINs or other sensitive details – not even with someone who says they’re from your bank, a government office or a company you trust.`;
+const live=m=>{$("#live").textContent="";setTimeout(()=>$("#live").textContent=m,50)};
+/* ===== Local storage ===== */
+const store={
+  ok(){try{const k="__t";localStorage.setItem(k,"1");localStorage.removeItem(k);return true}catch(e){return false}},
+  get(){try{return JSON.parse(localStorage.getItem(CONFIG.storageKey)||"[]")}catch(e){return []}},
+  set(v){try{localStorage.setItem(CONFIG.storageKey,JSON.stringify(v));return true}catch(e){return false}}
+};
+/* ===== Analysis (local rules) ===== */
+const RULES=[
+ {id:"urgency",w:1,t:"Urgency or time pressure",re:/\b(urgent(ly)?|immediately|right away|act now|asap|last chance|final notice|expires? (today|soon)|within \d+ ?(hours?|minutes?|days?)|don’t delay|today only)\b/i,why:"Scammers rush you so you don’t stop to think or check. Real organizations rarely need an answer within minutes."},
+ {id:"threat",w:2,t:"Threats or fear tactics",re:/\b(arrest\w*|lawsuit|legal action|warrant|jail|deport\w*|suspend\w*|account (is |has been )?(locked|blocked|closed|frozen)|deactivat\w*|penalt\w+|police)\b/i,why:"Threats of arrest, fines or losing access are used to frighten people into acting before verifying."},
+ {id:"pay",w:2,t:"Payment or gift-card request",re:/\b(gift ?cards?|itunes|google play card|steam card|wire transfer|western union|moneygram|bitcoin|crypto\w*|usdt|zelle|processing fee|pay (a |the )?(fee|fine)|send (me )?money|upi)\b/i,why:"Gift cards, crypto and wire transfers are hard to reverse. Legitimate agencies and companies don’t demand these."},
+ {id:"cred",w:2,t:"Request for a password, code or sensitive detail",re:/\b(password|passcode|otp|one[- ]time (code|password|pin)|verification code|security code|(your )?pin|cvv|card number|social security|ssn|aadhaar|login details|share the code|read (me )?the code)\b/i,why:"Codes and passwords give someone access to your accounts. Genuine support teams never ask you to read them out."},
+ {id:"link",w:1,t:"Suspicious link or attachment",re:/(https?:\/\/\S+|www\.\S+|\bbit\.ly\S*|\btinyurl\S*|\b[\w-]+\.(xyz|top|click|icu|tk|cc|ru)\b|\.(exe|zip|apk|scr)\b|\bclick (here|the link)|\battached\b|\bopen the attachment)/i,why:"Links and attachments can lead to fake login pages or install harmful software. The visible text may not match the real address."},
+ {id:"imp",w:1,t:"Possible impersonation",re:/\b(your bank|irs|tax (office|department)|revenue|customs|amazon|paypal|microsoft|apple support|tech support|customer care|courier|fedex|dhl|delivery|government|your (boss|manager|ceo)|officer|official)\b/i,why:"The message mentions a trusted organization or authority. Scammers copy names and logos, so a familiar name isn’t proof."},
+ {id:"switch",w:1,t:"Pressure to switch platforms",re:/\b(whatsapp|telegram|signal|text me|message me on|move (this |the conversation )?to|continue (on|in)|dm me|private chat|don’t tell anyone|keep this (secret|between us))\b/i,why:"Moving you to a private app, or asking for secrecy, takes you away from protections and makes tracing harder."}
+];
+function localAnalyze(text){
+  const signs=[];let score=0;
+  for(const r of RULES){const m=text.match(r.re);if(m){signs.push({id:r.id,t:r.t,why:r.why,hit:m[0].slice(0,80)});score+=r.w}}
+  const lvl=score===0?0:score<=2?1:score<=4?2:3;
+  return {level:lvl,signs};
+}
+async function analyze(text,source){
+  if(CONFIG.analysisEndpoint){
+    const r=await fetch(CONFIG.analysisEndpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text,source})});
+    if(!r.ok)throw new Error("service");
+    const d=await r.json();return {level:d.level|0,signs:d.signs||[],service:true};
+  }
+  await new Promise(r=>setTimeout(r,600));
+  return localAnalyze(text);
+}
+const LEVELS=[
+ {l:"No warning signs found by these rules",c:"",i:"check",b:"That does not mean the message is safe. Scams can be well written. Verify anything that asks you to act."},
+ {l:"Some warning signs",c:"m",i:"alert",b:"A few common scam signals appeared. Be cautious and verify before doing anything."},
+ {l:"Several warning signs – be cautious",c:"m",i:"alert",b:"Multiple common scam signals appeared. Pause and verify through a trusted route."},
+ {l:"Many warning signs – high caution",c:"h",i:"alert",b:"Many common scam signals appeared. Don’t respond, click or pay. This still can’t confirm fraud, so verify independently."}
+];
+const SAMPLES={
+ "Delivery fee text":["text","Your parcel could not be delivered. Pay a small redelivery fee within 24 hours: http://post-track.xyz/pay or it will be returned."],
+ "Bank alert call":["call","Caller said they were from my bank’s fraud team. They said my account is locked and asked me to read out the verification code sent to my phone and not tell anyone."],
+ "Gift-card email":["email","Hi, it’s your manager. I’m in a meeting and need a favour urgently. Buy 5 gift cards and send me the codes. Message me on WhatsApp, don’t call."],
+ "Friendly reminder":["email","Hi, just a reminder that your dentist appointment is on Thursday at 3pm. See you then."]
+};
+let last=null;
+/* ===== Pages ===== */
+const PAGES={
+home:{title:"Home",render:()=>`
+<div class="hero"><h1>Pause. Check. Stay in control.</h1>
+<p class="lead">ScamShield helps you look at a suspicious message or call, understand the warning signs, and decide on safe next steps. No account needed.</p>
+<div class="row"><a class="btn" href="#checker">${ic("search",20)} Check a message or call</a><a class="btn alt" href="#learn">${ic("alert",20)} Learn warning signs</a></div></div>
+${notice("warn",`${ic("lock",20)} ${NEVER}`)}
+<section aria-labelledby="ex"><h2 id="ex">Common scams to recognize</h2><div class="grid">
+${card("mail","Fake delivery fee","A text says a parcel is held and asks for a small fee through a link.")}
+${card("phone","“Bank fraud team” call","A caller says your account is at risk and asks for a code or to move money.")}
+${card("gift","Boss needs gift cards","An email or chat from a “manager” urgently asks you to buy gift cards.")}
+${card("alert","Tech-support pop-up","A warning on screen says your device is infected and gives a number to call.")}
+${card("link","Prize or refund","You’re told you’ve won or are owed money, but must pay a fee or click first.")}
+${card("shield","Romance or investment","Someone you met online moves you to a private chat and pushes you to send money.")}
+</div></section>
+<section><h2>Where to go next</h2><div class="grid">
+${card("check","Safe next steps","What to do right now, and what to avoid.")}
+${card("file","Reporting guide","Find official places to report in your country.")}
+</div></section>`},
+checker:{title:"Scam checker",render:()=>`
+<h1>Scam checker</h1><p class="lead">Paste a message or describe a call. We’ll look for common warning signs and suggest safe steps.</p>
+${notice("","<strong>Privacy reminder:</strong> remove names, account numbers, addresses and other personal details before pasting. Nothing you type here is sent to a server.")}
+<div id="svc" class="hint"></div>
+<form id="f" novalidate aria-describedby="svc">
+<label for="src">Where did it come from?</label>
+<select id="src"><option value="">Choose one…</option><option>Text message</option><option>Email</option><option>Phone call</option><option>Social media</option><option>Website</option><option>Other</option></select>
+<div class="err" id="e1" role="alert"></div>
+<label for="msg">Message or call description</label>
+<textarea id="msg" maxlength="5000" aria-describedby="h2 e2" placeholder="Paste the message, or describe what the caller said…"></textarea>
+<div class="hint" id="h2">15–5000 characters. <span id="cnt">0</span> used.</div>
+<div class="err" id="e2" role="alert"></div>
+<p class="lbl">Or try a sample</p><div class="chips" id="samples"></div>
+<div class="row"><button class="btn" id="go" type="submit">Check for warning signs</button><button class="btn alt" id="clr" type="button">Clear</button></div></form>
+<div id="out" aria-live="polite"></div>`,
+ init(){
+  $("#svc").textContent=CONFIG.analysisEndpoint?"An analysis service is configured for this site.":"No analysis service is configured. This check uses simple rules that run on your device, so it can miss things or flag harmless messages.";
+  const m=$("#msg"),s=$("#src");
+  $("#samples").innerHTML=Object.keys(SAMPLES).map(k=>`<button type="button" class="chip" data-s="${esc(k)}">${esc(k)}</button>`).join("");
+  $("#samples").onclick=e=>{const k=e.target.dataset.s;if(!k)return;const [t,x]=SAMPLES[k];s.value={text:"Text message",email:"Email",call:"Phone call"}[t];m.value=x;$("#cnt").textContent=x.length;live("Sample loaded")};
+  m.oninput=()=>$("#cnt").textContent=m.value.length;
+  $("#clr").onclick=()=>{$("#f").reset();$("#cnt").textContent=0;$("#out").innerHTML="";$("#e1").textContent=$("#e2").textContent="";last=null;m.focus()};
+  $("#f").onsubmit=async e=>{
+    e.preventDefault();
+    const v=m.value.trim();let bad=null;
+    $("#e1").textContent=$("#e2").textContent="";s.removeAttribute("aria-invalid");m.removeAttribute("aria-invalid");
+    if(!s.value){$("#e1").textContent="Please choose where it came from.";s.setAttribute("aria-invalid","true");bad=s}
+    if(v.length<15){$("#e2").textContent=v?"Please add a little more detail (at least 15 characters).":"Please paste a message or describe the call.";m.setAttribute("aria-invalid","true");bad=bad||m}
+    if(bad){bad.focus();return}
+    const b=$("#go");b.disabled=true;b.innerHTML='<span class="spin"></span> Checking…';$("#out").innerHTML="";live("Checking");
+    try{
+      const r=await analyze(v,s.value);
+      last={source:s.value,text:v,level:r.level,signs:r.signs,date:new Date().toISOString()};
+      showResult(r);live("Result ready: "+LEVELS[r.level].l);
+    }catch(err){
+      $("#out").innerHTML=notice("bad","<strong>Something went wrong.</strong> We couldn’t complete the check. Please try again. Your text was not saved.");
+    }
+    b.disabled=false;b.textContent="Check for warning signs";
+  };
+ }},
+steps:{title:"Safe next steps",render:()=>`
+<h1>Safe next steps</h1><p class="lead">If something feels off, these steps keep you safe while you work out what’s real.</p>
+<div class="grid">
+${card("ban","Don’t click, reply, pay or share codes","Leave links and attachments alone. Don’t send money, gift cards or verification codes, even if the sender sounds official.")}
+${card("search","Contact them independently","Use a phone number or website you find yourself, such as the one on your card or an official app. Don’t use details from the message.")}
+${card("shield","Block when appropriate","Block the number or account and use the report or spam option in your app. If a real organization needs you, they’ll find another route.")}
+${card("file","Save evidence","Take screenshots, and keep phone numbers, usernames, links, dates and payment details. Don’t forward suspicious files to others.")}
+${card("phone","Talk to someone you trust","A second opinion helps, especially if you feel rushed or scared.")}
+${card("lock","Secure your accounts","If you shared a password, change it on the real site and turn on two-step verification.")}</div>
+${notice("bad",`<h2>If money or account access is at risk</h2><p>Contact your bank, card provider or the affected service <strong>straight away</strong> using details you’ve independently found. Ask them to stop or recall payments and secure your account. Acting quickly gives you the best chance. Then <a href="#report">report it</a>.</p>`)}
+${notice("warn",NEVER)}`},
+report:{title:"Reporting guide",render:()=>`
+<h1>Reporting guide</h1><p class="lead">Reporting helps authorities spot patterns. Choose your country or region to see official resources.</p>
+<label for="reg">Your country or region</label>
+<select id="reg"><option value="">Choose…</option>${Object.keys(RESOURCES).map(k=>`<option>${esc(k)}</option>`).join("")}<option value="__other">Another country or region</option></select>
+<div id="res" aria-live="polite"></div>
+${notice("","Resource links are set in the site configuration. Operators should verify every link and keep it current. Before sharing details on any site, check that you reached the official one.")}`,
+ init(){
+  $("#reg").onchange=e=>{
+    const v=e.target.value,o=$("#res");
+    if(!v){o.innerHTML="";return}
+    if(v==="__other"){o.innerHTML=`<h2>Other regions</h2><p>We don’t have verified links for this region. Try these steps, using details you’ve verified yourself:</p><ul class="clean"><li>Report to the platform where it happened (the app’s report or spam option).</li><li>Contact your bank or card provider if money or access is involved.</li><li>Find your local consumer-protection authority or police through your government’s official website.</li></ul>`}
+    else o.innerHTML=`<h2>Official resources: ${esc(v)}</h2><div class="grid">${RESOURCES[v].map(r=>`<article class="card"><h3>${esc(r.n)}</h3><p>${esc(r.d)}</p><a class="btn alt" href="${esc(r.u)}" target="_blank" rel="noopener noreferrer">Visit official site <span class="sr">(opens in a new tab, external site)</span><span aria-hidden="true">↗</span></a></article>`).join("")}</div><p class="hint">External links open in a new tab. For a lost payment, always contact your bank first.</p>`;
+    live("Resources updated")};
+ }},
+learn:{title:"Learn",render:()=>`
+<h1>Learn how scams work</h1><p class="lead">Most scams rely on the same few tactics. Knowing them makes them easier to spot.</p>
+<section aria-labelledby="an"><h2 id="an">An annotated example</h2>
+<div class="example"><p>“<mark>URGENT<sup>1</sup></mark>: Your bank account has been <mark>locked<sup>2</sup></mark>. Verify at <mark>http://secure-bank-login.xyz<sup>3</sup></mark> within 2 hours or it will be closed. Then <mark>reply with the code we send you<sup>4</sup></mark>.”</p></div>
+<ol class="clean"><li><strong>Urgency:</strong> a deadline stops you thinking.</li><li><strong>Fear:</strong> losing access scares you into acting.</li><li><strong>Odd link:</strong> a look-alike address, not your bank’s real site.</li><li><strong>Code request:</strong> this would let them into your account.</li></ol></section>
+<section><h2>Common tactics</h2><div class="grid">
+${card("alert","Urgency and threats","“Act now or face penalties.” Real processes allow time to verify.")}
+${card("gift","Odd payments","Gift cards, crypto and wire transfers are hard to recover.")}
+${card("lock","Asking for secrets","Passwords and codes should never be shared with anyone.")}
+${card("shield","Borrowed trust","Logos, names and caller ID can all be faked.")}
+${card("link","Links and files","Look-alike sites steal logins; attachments can carry malware.")}
+${card("phone","Moving the chat","Switching to private apps and asking for secrecy reduces protections.")}</div></section>
+<section aria-labelledby="cl"><h2 id="cl">Before you respond</h2><div class="card" id="chk"></div></section>`,
+ init(){
+  const items=["I’m not rushing because someone told me to.","I haven’t clicked any links or opened attachments.","I’m not sharing passwords, codes, card numbers or sensitive details.","I’m not paying by gift card, crypto or wire transfer.","I’ve contacted the organization using details I found myself.","I’ve told someone I trust, or saved evidence."];
+  $("#chk").innerHTML=items.map((t,i)=>`<div class="check"><input type="checkbox" id="c${i}"><label for="c${i}">${t}</label></div>`).join("")+`<p class="hint" id="cr" aria-live="polite"></p>`;
+  $("#chk").onchange=()=>{const n=document.querySelectorAll("#chk input:checked").length;$("#cr").textContent=n===items.length?"All checked. If anything still feels wrong, stop and verify first.":n+" of "+items.length+" checked."};
+ }},
+saved:{title:"Saved checks",render:()=>`<h1>Saved checks</h1><p class="lead">Results you chose to save live only on this device and browser.</p><div id="sv"></div>`,
+ init(){
+  const box=$("#sv");
+  if(!store.ok()){box.innerHTML=notice("warn","<strong>Local saving isn’t available</strong> in this browser (it may be blocked by private mode or your settings). You can still run checks, but results won’t be kept.");return}
+  const draw=()=>{
+    const a=store.get();
+    if(!a.length){box.innerHTML=notice("","<strong>No saved checks yet.</strong> After a check, you can choose to save the result here.")+`<a class="btn" href="#checker">Go to scam checker</a>`;return}
+    box.innerHTML=`<div class="row"><button class="btn danger" id="da">Delete all saved checks</button></div><div class="grid">${a.map((x,i)=>`<article class="card"><span class="badge ${LEVELS[x.level].c}">${esc(LEVELS[x.level].l)}</span><h3>${esc(x.source)}</h3><p class="hint">${esc(new Date(x.date).toLocaleString())}</p>${x.signs.length?`<ul class="clean">${x.signs.map(s=>`<li>${esc(s)}</li>`).join("")}</ul>`:"<p>No signs detected by local rules.</p>"}${x.text?`<p class="hint">Saved text: “${esc(x.text)}”</p>`:""}<button class="btn danger" data-d="${i}" aria-label="Delete saved check from ${esc(new Date(x.date).toLocaleString())}">Delete</button></article>`).join("")}</div>`;
+    $("#da").onclick=()=>{if(confirm("Delete all saved checks from this device?")){store.set([]);draw();live("All saved checks deleted")}};
+    box.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{const a=store.get();a.splice(+b.dataset.d,1);store.set(a);draw();live("Saved check deleted");$("#main").focus()});
+  };draw();
+ }},
+privacy:{title:"Privacy",render:()=>`
+<h1>Privacy</h1><p class="lead">You don’t need an account, and we keep this simple.</p>
+<div class="grid">
+${card("search","What’s processed","The message and source you enter are analyzed "+(CONFIG.analysisEndpoint?"by the configured analysis service.":"in your browser using local rules. Nothing is sent to a server.")+" No message content is included in analytics.")}
+${card("file","What’s saved","Only if you tick the consent box, ScamShield stores the risk level, detected signs, source and date on this device. Saving the message text is a separate option.")}
+${card("lock","Clearing data","Open Saved checks to delete one check or all of them. You can also clear this site’s data in your browser settings.")}</div>
+${notice("",NEVER)}
+<div class="row"><a class="btn alt" href="#saved">Manage saved checks</a></div>`}
+};
+function showResult(r){
+  const L=LEVELS[r.level];
+  const steps=["Don’t click links, reply, pay or share codes until you’ve verified.","Contact the organization using a phone number or website you find yourself.","Save screenshots and details as evidence.","Block the sender if it seems unwanted, and report it on the platform."];
+  if(r.level>=2)steps.push("If you’ve already paid or shared details, contact your bank or service now.");
+  const ok=store.ok();
+  $("#out").innerHTML=`<section class="card" aria-labelledby="rt"><h2 id="rt">Result</h2><p><span class="badge ${L.c}">${ic(L.i,18)} ${L.l}</span></p><p>${L.b}</p>
+  <h3>Warning signs found</h3>${r.signs.length?r.signs.map(s=>`<div class="sign"><strong>${esc(s.t)}</strong><p>${esc(s.why)}</p>${s.hit?`<q>Matched: “${esc(s.hit)}”</q>`:""}</div>`).join(""):"<p>None of the rules matched.</p>"}
+  <h3>Suggested next steps</h3><ul class="clean">${steps.map(s=>`<li>${s}</li>`).join("")}</ul>
+  <p><a href="#steps">More safe next steps</a> · <a href="#report">How to report</a></p>
+  ${notice("warn","This is guidance only. It can’t prove a message is genuine or fraudulent.")}
+  <h3>Save this result (optional)</h3>
+  ${ok?`<div class="check"><input type="checkbox" id="cons"><label for="cons">I agree to save this result on this device only.</label></div><div class="check"><input type="checkbox" id="inc"><label for="inc">Also save the message text (remove personal details first).</label></div><button class="btn alt" id="sv1">Save result</button><div id="sm" role="status"></div>`:`<p class="hint">Local saving isn’t available in this browser, so results can’t be saved.</p>`}</section>`;
+  $("#rt").scrollIntoView({behavior:"smooth",block:"start"});
+  const b=$("#sv1");if(b)b.onclick=()=>{
+    const sm=$("#sm");
+    if(!$("#cons").checked){sm.innerHTML=`<p class="err">Please tick the consent box to save.</p>`;return}
+    const a=store.get();a.unshift({source:last.source,level:last.level,signs:last.signs.map(s=>s.t),text:$("#inc").checked?last.text.slice(0,500):"",date:last.date});
+    sm.innerHTML=store.set(a)?`<p class="notice ok">Saved on this device. <a href="#saved">View saved checks</a></p>`:`<p class="err">Couldn’t save. Storage may be full or blocked.</p>`;
+  };
+}
+/* ===== Router & shell ===== */
+const NAV=Object.keys(PAGES);
+$("#logo").innerHTML=ic("shield",28);
+$("#navlist").innerHTML=NAV.map(k=>`<li><a href="#${k}" data-k="${k}">${PAGES[k].title}</a></li>`).join("");
+$("#menu").onclick=()=>{const n=$("#nav"),o=n.classList.toggle("open");$("#menu").setAttribute("aria-expanded",o)};
+function route(first){
+  let k=location.hash.slice(1);if(!PAGES[k])k="home";
+  const p=PAGES[k];
+  $("#main").innerHTML=p.render();if(p.init)p.init();
+  document.title=p.title+" – ScamShield";
+  document.querySelectorAll("#navlist a").forEach(a=>a.toggleAttribute("aria-current",a.dataset.k===k)||0);
+  document.querySelectorAll("#navlist a").forEach(a=>{if(a.dataset.k===k)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+  $("#nav").classList.remove("open");$("#menu").setAttribute("aria-expanded","false");
+  window.scrollTo(0,0);
+  if(!first)$("#main").focus();
+}
+addEventListener("hashchange",()=>route(false));
+route(true);
+</script>
+</body>
+</html>
